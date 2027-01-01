@@ -1,0 +1,20 @@
+{
+  "appName": "NAGHAM PLAYER",
+  "appNameAr": "نغم",
+  "latestVersionCode": 24,
+  "latestVersionName": "2.9.3",
+  "minRequiredVersionCode": 23,
+  "updateUrl": "https://malakcs5.github.io/nagham-cloud-control/downloads/Nagham-v2.9.3.apk",
+  "updateMessageAr": "يتوفر إصدار جديد من نغم بمميزات وتحسينات أقوى. يرجى التحديث الآن للاستمرار.",
+  "updateMessageEn": "A new version of Nagham Player is available. Please update now to continue.",
+  "adsConfig": {
+    "adsEnabled": false,
+    "prePlaybackAdEnabled": false,
+    "inlineHomeAdEnabled": false,
+    "rewardedAdFreeEnabled": false,
+    "firstAdMinPlays": 2,
+    "playsBetweenPrePlaybackAds": 5,
+    "prePlaybackCooldownMinutes": 4,
+    "adFreeRewardMinutes": 30
+  }
+}

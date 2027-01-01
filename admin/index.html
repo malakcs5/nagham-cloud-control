@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نغم • لوحة تحكم الأدمن الكلاسيكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --white: #ffffff;
+      --bg: #f5f5f5;
+      --soft: #fafafa;
+      --black: #0a0a0a;
+      --muted: #606060;
+      --border: #dcdcdc;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--black);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    h1, h2, h3 { font-family: "Amiri", Georgia, serif; }
+    .top-rule { height: 4px; background: var(--black); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 64px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 18px 22px; border-radius: var(--radius); background: var(--white);
+      border: 1.5px solid var(--black); box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .crest {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--black); color: var(--white);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.28);
+      display: grid; place-items: center; font-family: "Amiri", serif; font-size: 24px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 23px; font-weight: 700; line-height: 1.15; }
+    .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; border: 1.5px solid var(--black);
+    }
+    .pill.on { background: var(--black); color: var(--white); }
+    .pill.off { background: var(--white); color: var(--black); }
+
+    .btn {
+      cursor: pointer; border: 1.5px solid var(--black); border-radius: 9px; padding: 10px 18px;
+      font-weight: 700; font-size: 13.5px; font-family: inherit; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: all .15s ease;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn.black { background: var(--black); color: var(--white); }
+    .btn.black:hover:not(:disabled) { background: #222; }
+    .btn.white { background: var(--white); color: var(--black); }
+    .btn.white:hover:not(:disabled) { background: #efefef; }
+
+    /* One-Time Activation Banner (shown only until Admin Key is connected) */
+    .setup-box {
+      background: var(--black); color: var(--white); border-radius: var(--radius);
+      padding: 22px 24px; margin-bottom: 20px; box-shadow: 0 14px 36px rgba(0,0,0,0.16);
+    }
+    .setup-box h2 { margin: 0 0 6px; font-size: 22px; color: var(--white); }
+    .setup-box p { margin: 0 0 14px; font-size: 13px; color: #c7c7c7; line-height: 1.7; }
+    .setup-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .setup-input {
+      flex: 1; min-width: 220px; background: #161616; color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 9px;
+      padding: 11px 13px; font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    .setup-input:focus { border-color: #ffffff; }
+    .setup-steps {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14);
+      font-size: 12px; color: #b5b5b5; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      justify-content: space-between;
+    }
+    .hidden { display: none !important; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .qcard {
+      background: var(--white); border: 1px solid var(--border); border-top: 3px solid var(--black);
+      border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .qcard h3 { margin: 0; font-size: 19px; font-weight: 700; }
+    .qcard p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .card-head { border-bottom: 1.5px solid var(--black); padding-bottom: 12px; margin-bottom: 16px; }
+    .card h2 { margin: 0; font-size: 22px; font-weight: 700; color: var(--black); }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; background: var(--soft);
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .toggle-row.master { border: 1.5px solid var(--black); background: var(--white); }
+    .t-title { font-weight: 700; font-size: 14px; }
+    .t-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; cursor: pointer; border-radius: 999px; background: #cccccc; transition: .2s; }
+    .slider:before { content: ""; position: absolute; width: 22px; height: 22px; right: 3px; top: 3px; border-radius: 50%; background: var(--white); box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: .2s; }
+    .switch input:checked + .slider { background: var(--black); }
+    .switch input:checked + .slider:before { transform: translateX(-22px); }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; background: var(--white); color: var(--black); border: 1px solid #c4c4c4;
+      border-radius: 9px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--black); box-shadow: 0 0 0 3px rgba(0,0,0,0.07); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Direct APK Upload Box */
+    .upload-zone {
+      border: 1.5px dashed var(--black); border-radius: 12px; padding: 18px;
+      background: var(--soft); text-align: center; margin-bottom: 14px;
+    }
+    .upload-zone input[type="file"] { display: none; }
+    .upload-meta { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+    .progress-wrap {
+      width: 100%; height: 10px; background: #e2e2e2; border-radius: 999px;
+      overflow: hidden; margin: 12px 0 6px;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--black); transition: width .2s ease; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 22px; right: 22px; max-width: 440px;
+      padding: 13px 18px; border-radius: 10px; background: var(--black); color: var(--white);
+      font-weight: 700; font-size: 13.5px; box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      display: none; z-index: 99; border: 1.5px solid var(--white);
+    }
+    .toast.err { background: var(--white); color: var(--black); border: 2px solid var(--black); }
+
+    /* Classic Monochrome Login Gate */
+    .login-wrap {
+      min-height: calc(100vh - 4px); display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--white);
+      border: 1.5px solid var(--black); border-radius: 18px; padding: 32px 26px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.08);
+    }
+    .login-head { text-align: center; margin-bottom: 24px; }
+    .login-head .crest { margin: 0 auto 14px; width: 54px; height: 54px; font-size: 28px; }
+    .login-head h1 { margin: 0; font-size: 26px; font-weight: 700; }
+    .login-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .remember-row {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted);
+      margin: 4px 0 16px; cursor: pointer; user-select: none;
+    }
+    .remember-row input { width: 16px; height: 16px; accent-color: var(--black); }
+    .login-err {
+      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+      border: 1.5px solid var(--black); background: var(--soft);
+      font-size: 12.5px; font-weight: 700; text-align: center; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-rule"></div>
+
+  <!-- Classic Login Gate (hides entire Admin Panel until signed in) -->
+  <div id="loginGate" class="login-wrap">
+    <form class="login-card" onsubmit="event.preventDefault(); submitAdminLogin();">
+      <div class="login-head">
+        <div class="crest">ن</div>
+        <h1>نغم • دخول الأدمن</h1>
+        <p>بوابة خاصة بإدارة تطبيق نغم والإعلانات والتحديثات</p>
+      </div>
+      <div class="field">
+        <label for="loginUser">اسم المستخدم</label>
+        <input id="loginUser" type="text" autocomplete="username" placeholder="أدخل اسم المستخدم" required />
+      </div>
+      <div class="field">
+        <label for="loginPass">كلمة المرور</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      </div>
+      <label class="remember-row">
+        <input type="checkbox" id="rememberMe" checked />
+        <span>تذكر تسجيل الدخول على هذا الجهاز</span>
+      </label>
+      <button type="submit" class="btn black" style="width:100%;padding:12px;">تسجيل الدخول</button>
+      <div id="loginErr" class="login-err"></div>
+    </form>
+  </div>
+
+  <!-- Protected Admin Shell -->
+  <div id="adminShell" class="wrap hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="crest">ن</div>
+        <div>
+          <h1>نغم • لوحة تحكم الأدمن المباشرة</h1>
+          <p>تحكم كامل في الإعلانات ورفع تحديثات التطبيق من هنا فقط — بدون الخروج لأي صفحة أخرى</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="connBadge" class="pill off">○ غير مُفعّل بعد</span>
+        <span id="adsBadge" class="pill on">● جاري القراءة...</span>
+        <a class="btn white" href="../" target="_blank" rel="noopener">صفحة الهبوط ↗</a>
+        <button class="btn white" onclick="toggleKeyPanel()">مفتاح الأدمن</button>
+        <button class="btn black" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </div>
+
+    <!-- One-Time Admin Key Setup Box (stays permanently saved in phone browser) -->
+    <div id="setupBox" class="setup-box">
+      <h2>تفعيل الحفظ المباشر داخل اللوحة (مرة واحدة فقط)</h2>
+      <p>
+        للحفظ المباشر ورفع ملفات APK الجديدة من داخل هذه الصفحة دون التحويل لأي صفحة أخرى، أدخل <strong>مفتاح الأدمن الخاص بك</strong> مرة واحدة فقط وسيتم حفظه بأمان على جهازك.
+      </p>
+      <div class="setup-row">
+        <input id="ghToken" class="setup-input" type="password" placeholder="الصق مفتاح الأدمن هنا (ghp_... أو github_pat_...)" />
+        <button class="btn white" id="verifyKeyBtn" onclick="verifyAndSaveKey()">تفعيل وحفظ المفتاح ✓</button>
+      </div>
+      <div class="setup-steps">
+        <span>لا تملك مفتاحاً بعد؟ افتح الرابط مرة واحدة واضغط <strong>Generate token</strong> ثم انسخه هنا:</span>
+        <a class="btn white" style="padding:7px 14px;font-size:12px;" href="https://github.com/settings/tokens/new?scopes=public_repo&description=Nagham+Admin+Panel" target="_blank" rel="noopener">إنشاء مفتاح الأدمن (مرة واحدة) ↗</a>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-grid">
+      <div class="qcard">
+        <div>
+          <h3>أرباح الإعلانات الرسمية</h3>
+          <p>متابعة الأرباح اليومية والمشاهدات وسعر الظهور الرسمي من Google AdMob.</p>
+        </div>
+        <a class="btn black" href="https://admob.google.com" target="_blank" rel="noopener">فتح لوحة AdMob ↗</a>
+      </div>
+      <div class="qcard">
+        <div>
+          <h3>التحميلات والحذف الرسمي</h3>
+          <p>إحصائيات التحميلات اليومية والأجهزة النشطة والحذف الرسمي في Play Console.</p>
+        </div>
+        <a class="btn white" href="https://play.google.com/console" target="_blank" rel="noopener">فتح Play Console ↗</a>
+      </div>
+      <div class="qcard">
+        <div>
+          <h3>موقع نغم الرسمي</h3>
+          <p>يتحدّث زر التحميل ورقم الإصدار تلقائياً فور حفظ أي تحديث من هنا.</p>
+        </div>
+        <a class="btn white" href="../" target="_blank" rel="noopener">فتح صفحة التحميل ↗</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Remote Ads Control -->
+      <div class="card">
+        <div class="card-head">
+          <h2>التحكم في الإعلانات عن بُعد</h2>
+          <p class="sub">التعديلات تُحفظ فوراً من هنا وتصل لجميع الهواتف خلال 30 ثانية.</p>
+        </div>
+
+        <div class="toggle-row master">
+          <div>
+            <div class="t-title">تشغيل الإعلانات بالكامل (المفتاح الرئيسي)</div>
+            <div class="t-desc">أوقفه لإيقاف جميع الإعلانات فوراً في كافة الهواتف</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="adsEnabled" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t-title">إعلان ما قبل التشغيل (Interstitial)</div>
+            <div class="t-desc">أول أغنية مجانية ويظهر بعدها حسب الوتيرة</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="prePlaybackAdEnabled" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t-title">كارت الإعلان في الصفحة الرئيسية</div>
+            <div class="t-desc">يختفي تلقائياً بدون إنترنت أو أثناء وضع بدون إعلانات</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="inlineHomeAdEnabled" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t-title">ميزة "30 دقيقة بدون إعلانات" (حد أقصى 30 د)</div>
+            <div class="t-desc">غير قابلة للتكديس — إعلان واحد يمنح 30 دقيقة كحد أقصى</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="rewardedAdFreeEnabled" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="row-2">
+          <div class="field"><label>أول إعلان بعد كام تشغيلة؟</label><input id="firstAdMinPlays" type="number" min="1" max="20" value="2" /></div>
+          <div class="field"><label>التكرار كل كام تشغيلة؟</label><input id="playsBetweenPrePlaybackAds" type="number" min="1" max="50" value="5" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>الفاصل الزمني (دقائق)</label><input id="prePlaybackCooldownMinutes" type="number" min="1" max="60" value="4" /></div>
+          <div class="field"><label>مدة المكافأة (الحد الأقصى 30 د)</label><input id="adFreeRewardMinutes" type="number" min="5" max="30" value="30" /></div>
+        </div>
+
+        <button class="btn black" style="width:100%;" id="saveAdsBtn" onclick="saveConfigDirectly(false)">حفظ إعدادات الإعلانات فوراً ✓</button>
+      </div>
+
+      <!-- Version, Direct APK Upload & Force Update -->
+      <div class="card">
+        <div class="card-head">
+          <h2>رفع تحديث جديد والتحديث الإجباري</h2>
+          <p class="sub">ارفع ملف الـ APK الجديد مباشرة من هاتفك هنا وسيتحدّث الموقع والتطبيق تلقائياً.</p>
+        </div>
+
+        <!-- Direct In-Panel APK Uploader -->
+        <div class="upload-zone">
+          <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive" onchange="onApkSelected(this)" />
+          <label for="apkFileInput" class="btn white" style="cursor:pointer;">اختيار ملف APK جديد من جهازك</label>
+          <div class="upload-meta" id="apkSelectedMeta">لم يتم اختيار ملف بعد — يمكنك رفع ملف حتى 50 ميجابايت مباشرة من هنا</div>
+          <div id="uploadProgressBox" class="hidden">
+            <div class="progress-wrap"><div class="progress-bar" id="uploadBar"></div></div>
+            <div id="uploadStatusText" style="font-size:12px;font-weight:700;">جاري الرفع... 0%</div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field"><label>أحدث رقم إصدار (versionName)</label><input id="latestVersionName" type="text" value="2.9.3" /></div>
+          <div class="field"><label>أحدث كود إصدار (versionCode)</label><input id="latestVersionCode" type="number" min="1" value="24" /></div>
+        </div>
+        <div class="field"><label>الحد الأدنى الإجباري (minRequiredVersionCode)</label><input id="minRequiredVersionCode" type="number" min="1" value="1" /></div>
+        <div class="field"><label>رابط التحميل المباشر الحالي (يتحدث تلقائياً عند رفع APK)</label><input id="updateUrl" type="url" /></div>
+        <div class="field"><label>رسالة التحديث للمستخدم (عربي)</label><textarea id="updateMessageAr" rows="2"></textarea></div>
+        <div class="field"><label>رسالة التحديث (إنجليزي)</label><textarea id="updateMessageEn" rows="2"></textarea></div>
+
+        <div style="display:grid;gap:10px;">
+          <button class="btn black" id="uploadAndPublishBtn" onclick="uploadApkAndPublish(false)">رفع ملف APK + تحديث الموقع والإصدار فوراً ✓</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn white" style="flex:1;" id="saveVerBtn" onclick="saveConfigDirectly(false)">حفظ الإعدادات فقط</button>
+            <button class="btn white" style="flex:1;" id="forceAllBtn" onclick="saveConfigDirectly(true)">إجبار الكل على أحدث نسخة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const REPO = 'malakcs5/nagham-cloud-control';
+    const BRANCH = 'gh-pages';
+    const CONFIG_PATH = 'config.json';
+    const PAGES_BASE = 'https://malakcs5.github.io/nagham-cloud-control';
+
+    let selectedApkFile = null;
+
+    function getToken() {
+      return (localStorage.getItem('nagham_gh_pat') || '').trim();
+    }
+
+    function updateConnectionUI(connected) {
+      const badge = document.getElementById('connBadge');
+      const box = document.getElementById('setupBox');
+      if (connected) {
+        badge.className = 'pill on';
+        badge.textContent = '● متصل وجاهز للحفظ';
+        box.classList.add('hidden');
+      } else {
+        badge.className = 'pill off';
+        badge.textContent = '○ أدخل مفتاح الأدمن';
+        box.classList.remove('hidden');
+      }
+    }
+
+    function toggleKeyPanel() {
+      document.getElementById('setupBox').classList.toggle('hidden');
+      document.getElementById('ghToken').value = getToken();
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isErr ? 'toast err' : 'toast';
+      el.style.display = 'block';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    function setBusy(busy) {
+      ['saveAdsBtn', 'saveVerBtn', 'forceAllBtn', 'uploadAndPublishBtn', 'verifyKeyBtn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+      });
+    }
+
+    async function verifyAndSaveKey() {
+      const pat = document.getElementById('ghToken').value.trim();
+      if (!pat) {
+        toast('الصق مفتاح الأدمن في الخانة أولاً.', true);
+        return;
+      }
+      setBusy(true);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+          headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.permissions?.push) {
+          throw new Error('المفتاح غير صالح أو لا يملك صلاحية التعديل (تأكد من تحديد public_repo)');
+        }
+        localStorage.setItem('nagham_gh_pat', pat);
+        updateConnectionUI(true);
+        toast('تم تفعيل لوحة الأدمن بنجاح ✓ يمكنك الآن الحفظ ورفع التحديثات من هنا مباشرة!');
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function onApkSelected(input) {
+      const f = input.files && input.files[0];
+      selectedApkFile = f || null;
+      const meta = document.getElementById('apkSelectedMeta');
+      if (!f) {
+        meta.textContent = 'لم يتم اختيار ملف بعد';
+        return;
+      }
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      meta.textContent = `الملف المختار: ${f.name} (${mb} MB) — جاهز للرفع المباشر`;
+      // Auto-extract version if filename contains vX.Y.Z
+      const match = f.name.match(/v?(\d+\.\d+\.\d+)/i);
+      if (match) {
+        document.getElementById('latestVersionName').value = match[1];
+      }
+    }
+
+    function buildConfigObject(forceAll = false, overrideUpdateUrl = null) {
+      const latestCode = Number(document.getElementById('latestVersionCode').value || 24);
+      const minCode = forceAll ? latestCode : Number(document.getElementById('minRequiredVersionCode').value || 1);
+      return {
+        appName: 'NAGHAM PLAYER',
+        appNameAr: 'نغم',
+        latestVersionCode: latestCode,
+        latestVersionName: document.getElementById('latestVersionName').value.trim() || '2.9.3',
+        minRequiredVersionCode: minCode,
+        updateUrl: (overrideUpdateUrl || document.getElementById('updateUrl').value).trim(),
+        updateMessageAr: document.getElementById('updateMessageAr').value.trim(),
+        updateMessageEn: document.getElementById('updateMessageEn').value.trim(),
+        adsConfig: {
+          adsEnabled: document.getElementById('adsEnabled').checked,
+          prePlaybackAdEnabled: document.getElementById('prePlaybackAdEnabled').checked,
+          inlineHomeAdEnabled: document.getElementById('inlineHomeAdEnabled').checked,
+          rewardedAdFreeEnabled: document.getElementById('rewardedAdFreeEnabled').checked,
+          firstAdMinPlays: Math.max(1, Number(document.getElementById('firstAdMinPlays').value || 2)),
+          playsBetweenPrePlaybackAds: Math.max(1, Number(document.getElementById('playsBetweenPrePlaybackAds').value || 5)),
+          prePlaybackCooldownMinutes: Math.max(1, Number(document.getElementById('prePlaybackCooldownMinutes').value || 4)),
+          adFreeRewardMinutes: Math.min(30, Math.max(5, Number(document.getElementById('adFreeRewardMinutes').value || 30)))
+        }
+      };
+    }
+
+    async function loadLiveConfig() {
+      try {
+        let res = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${CONFIG_PATH}?t=${Date.now()}`).catch(() => null);
+        if (!res || !res.ok) {
+          res = await fetch('../config.json?t=' + Date.now());
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cfg = await res.json();
+        const ads = cfg.adsConfig || {};
+        const enabled = ads.adsEnabled !== false;
+        document.getElementById('adsEnabled').checked = enabled;
+        document.getElementById('prePlaybackAdEnabled').checked = ads.prePlaybackAdEnabled !== false;
+        document.getElementById('inlineHomeAdEnabled').checked = ads.inlineHomeAdEnabled !== false;
+        document.getElementById('rewardedAdFreeEnabled').checked = ads.rewardedAdFreeEnabled !== false;
+        document.getElementById('firstAdMinPlays').value = ads.firstAdMinPlays ?? 2;
+        document.getElementById('playsBetweenPrePlaybackAds').value = ads.playsBetweenPrePlaybackAds ?? 5;
+        document.getElementById('prePlaybackCooldownMinutes').value = ads.prePlaybackCooldownMinutes ?? 4;
+        document.getElementById('adFreeRewardMinutes').value = Math.min(30, ads.adFreeRewardMinutes ?? 30);
+
+        document.getElementById('latestVersionName').value = cfg.latestVersionName || '2.9.3';
+        document.getElementById('latestVersionCode').value = cfg.latestVersionCode || 24;
+        document.getElementById('minRequiredVersionCode').value = cfg.minRequiredVersionCode || 1;
+        document.getElementById('updateUrl').value = cfg.updateUrl || '';
+        document.getElementById('updateMessageAr').value = cfg.updateMessageAr || '';
+        document.getElementById('updateMessageEn').value = cfg.updateMessageEn || '';
+
+        const badge = document.getElementById('adsBadge');
+        badge.className = enabled ? 'pill on' : 'pill off';
+        badge.textContent = enabled ? '● الإعلانات مفعّلة' : '○ الإعلانات متوقفة';
+      } catch (e) {
+        toast('تعذر قراءة الإعدادات الحالية: ' + e.message, true);
+      }
+    }
+
+    function requireToken() {
+      const pat = getToken();
+      if (!pat) {
+        document.getElementById('setupBox').classList.remove('hidden');
+        document.getElementById('ghToken').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast('أدخل مفتاح الأدمن بالأعلى مرة واحدة لتفعيل الحفظ المباشر داخل اللوحة.', true);
+        return null;
+      }
+      return pat;
+    }
+
+    async function saveConfigDirectly(forceAll) {
+      const pat = requireToken();
+      if (!pat) return;
+      const cfg = buildConfigObject(forceAll);
+      if (forceAll && !cfg.updateUrl) {
+        toast('ضع رابط التحميل أولاً قبل تفعيل التحديث الإجباري!', true);
+        return;
+      }
+      setBusy(true);
+      try {
+        const metaRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${BRANCH}`, {
+          headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' }
+        });
+        const meta = await metaRes.json();
+        if (!metaRes.ok) throw new Error(meta.message || 'AUTH_ERROR');
+        const jsonText = JSON.stringify(cfg, null, 2) + '\n';
+        const b64 = btoa(unescape(encodeURIComponent(jsonText)));
+        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: forceAll ? `admin: enforce update v${cfg.latestVersionName}` : 'admin: update live config',
+            content: b64,
+            sha: meta.sha,
+            branch: BRANCH
+          })
+        });
+        const putData = await putRes.json();
+        if (!putRes.ok) throw new Error(putData.message || 'SAVE_FAILED');
+        if (forceAll) document.getElementById('minRequiredVersionCode').value = cfg.minRequiredVersionCode;
+        const badge = document.getElementById('adsBadge');
+        badge.className = cfg.adsConfig.adsEnabled ? 'pill on' : 'pill off';
+        badge.textContent = cfg.adsConfig.adsEnabled ? '● الإعلانات مفعّلة' : '○ الإعلانات متوقفة';
+        toast(forceAll ? 'تم تفعيل التحديث الإجباري بنجاح ✓' : 'تم حفظ التعديلات ونشرها فوراً ✓ ستصل لكل الهواتف خلال 30 ثانية');
+      } catch (e) {
+        toast('تعذر الحفظ: ' + e.message, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const idx = result.indexOf(',');
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('تعذر قراءة ملف الـ APK من الجهاز'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function uploadBlobWithProgress(pat, base64Content, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `https://api.github.com/repos/${REPO}/git/blobs`);
+        xhr.setRequestHeader('Authorization', `Bearer ${pat}`);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) onProgress(Math.min(95, Math.round((ev.loaded / ev.total) * 100)));
+        };
+        xhr.onload = () => {
+          try {
+            const data = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status >= 200 && xhr.status < 300 && data.sha) resolve(data.sha);
+            else reject(new Error(data.message || `HTTP ${xhr.status}`));
+          } catch {
+            reject(new Error(`HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('انقطع الاتصال أثناء رفع الملف'));
+        xhr.send(JSON.stringify({ content: base64Content, encoding: 'base64' }));
+      });
+    }
+
+    async function uploadApkAndPublish(forceAll = false) {
+      const pat = requireToken();
+      if (!pat) return;
+      if (!selectedApkFile) {
+        toast('اختر ملف APK جديد من جهازك أولاً، أو اضغط "حفظ الإعدادات فقط".', true);
+        return;
+      }
+      if (selectedApkFile.size > 55 * 1024 * 1024) {
+        toast('حجم ملف APK أكبر من 55 ميجابايت.', true);
+        return;
+      }
+
+      const ver = document.getElementById('latestVersionName').value.trim() || '2.9.3';
+      const safeFileName = `Nagham-v${ver.replace(/[^0-9A-Za-z._-]/g, '')}.apk`;
+      const newDownloadUrl = `${PAGES_BASE}/downloads/${safeFileName}`;
+      const progressBox = document.getElementById('uploadProgressBox');
+      const bar = document.getElementById('uploadBar');
+      const statusTxt = document.getElementById('uploadStatusText');
+
+      setBusy(true);
+      progressBox.classList.remove('hidden');
+      bar.style.width = '5%';
+      statusTxt.textContent = 'جاري تجهيز ملف التطبيق...';
+
+      try {
+        const b64 = await readFileAsBase64(selectedApkFile);
+        statusTxt.textContent = 'جاري رفع ملف APK مباشرة... 10%';
+        const apkBlobSha = await uploadBlobWithProgress(pat, b64, (pct) => {
+          bar.style.width = pct + '%';
+          statusTxt.textContent = `جاري رفع ملف APK مباشرة... ${pct}%`;
+        });
+
+        statusTxt.textContent = 'جاري تحديث الموقع ورابط التحميل... 98%';
+        bar.style.width = '98%';
+
+        const headers = { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+        const refRes = await fetch(`https://api.github.com/repos/${REPO}/git/ref/heads/${BRANCH}`, { headers });
+        const refData = await refRes.json();
+        if (!refRes.ok) throw new Error(refData.message || 'REF_FAILED');
+        const headCommitSha = refData.object.sha;
+
+        const commitRes = await fetch(`https://api.github.com/repos/${REPO}/git/commits/${headCommitSha}`, { headers });
+        const commitData = await commitRes.json();
+        const baseTreeSha = commitData.tree.sha;
+
+        const cfg = buildConfigObject(forceAll, newDownloadUrl);
+        const cfgText = JSON.stringify(cfg, null, 2) + '\n';
+
+        const treeRes = await fetch(`https://api.github.com/repos/${REPO}/git/trees`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            base_tree: baseTreeSha,
+            tree: [
+              { path: `downloads/${safeFileName}`, mode: '100644', type: 'blob', sha: apkBlobSha },
+              { path: CONFIG_PATH, mode: '100644', type: 'blob', content: cfgText }
+            ]
+          })
+        });
+        const treeData = await treeRes.json();
+        if (!treeRes.ok) throw new Error(treeData.message || 'TREE_FAILED');
+
+        const newCommitRes = await fetch(`https://api.github.com/repos/${REPO}/git/commits`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            message: `release: publish ${safeFileName} directly from Admin Panel`,
+            tree: treeData.sha,
+            parents: [headCommitSha]
+          })
+        });
+        const newCommitData = await newCommitRes.json();
+        if (!newCommitRes.ok) throw new Error(newCommitData.message || 'COMMIT_FAILED');
+
+        const updRefRes = await fetch(`https://api.github.com/repos/${REPO}/git/refs/heads/${BRANCH}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ sha: newCommitData.sha })
+        });
+        if (!updRefRes.ok) throw new Error('تعذر نشر التحديث على الموقع');
+
+        bar.style.width = '100%';
+        statusTxt.textContent = `تم رفع ${safeFileName} وتحديث صفحة التحميل بنجاح ✓`;
+        document.getElementById('updateUrl').value = newDownloadUrl;
+        selectedApkFile = null;
+        document.getElementById('apkFileInput').value = '';
+        toast(`تم نشر الإصدار v${ver} ورابط التحميل المباشر بنجاح ✓`);
+      } catch (e) {
+        statusTxt.textContent = 'فشل الرفع: ' + e.message;
+        toast('فشل رفع التحديث: ' + e.message, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // Salted SHA-256 Admin Gate (no plaintext password stored in HTML)
+    const AUTH_SALT = 'nagham-admin-v2-salt';
+    const AUTH_HASH = 'd62727e94a772335467a6357045e6e09d80608086f13046dcf7a366d51980feb';
+    const SESSION_KEY = 'nagham_admin_auth_v2';
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function unlockDashboard() {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('adminShell').classList.remove('hidden');
+      const existing = getToken();
+      document.getElementById('ghToken').value = existing;
+      updateConnectionUI(Boolean(existing));
+      loadLiveConfig();
+    }
+
+    async function submitAdminLogin() {
+      const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+      const p = document.getElementById('loginPass').value || '';
+      const errEl = document.getElementById('loginErr');
+      errEl.style.display = 'none';
+      const digest = await sha256Hex(`${AUTH_SALT}:${u}:${p}`);
+      if (digest !== AUTH_HASH) {
+        errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (document.getElementById('rememberMe').checked) {
+        localStorage.setItem(SESSION_KEY, AUTH_HASH);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, AUTH_HASH);
+      }
+      unlockDashboard();
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('loginGate').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+    }
+
+    // Boot: stay locked on Login Gate unless valid session exists
+    if (localStorage.getItem(SESSION_KEY) === AUTH_HASH || sessionStorage.getItem(SESSION_KEY) === AUTH_HASH) {
+      unlockDashboard();
+    }
+  </script>
+</body>
+</html>
